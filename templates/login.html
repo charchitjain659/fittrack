@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-box">
+  <h2>Welcome Back 💪</h2>
+  <p class="auth-sub">Login to continue your fitness journey</p>
+  <form method="POST" action="{{ url_for('login') }}">
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" required placeholder="you@email.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" required placeholder="Your password">
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:16px;">Login →</button>
+  </form>
+  <p class="auth-link">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <div class="hero-icon">💪</div>
+  <h1>FitTrack AI</h1>
+  <p class="hero-sub">Personalized Indian fitness & diet plans powered by AI.<br>Track progress, earn badges, and hit your goals.</p>
+  <div class="hero-btns">
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started Free</a>
+    <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">🧮<h3>BMI & BMR</h3><p>Accurate health metric calculation</p></div>
+    <div class="feature-card">🏋️<h3>Gym & Home Plans</h3><p>Tailored weekly workout schedules</p></div>
+    <div class="feature-card">🥗<h3>Indian Diet Plans</h3><p>Veg & non-veg bulking / cutting menus</p></div>
+    <div class="feature-card">📊<h3>Progress Analytics</h3><p>Charts for weight & calorie tracking</p></div>
+    <div class="feature-card">🏆<h3>Gamification</h3><p>Points, badges & levels to stay motivated</p></div>
+    <div class="feature-card">📄<h3>PDF Reports</h3><p>Download weekly progress reports</p></div>
+  </div>
+</div>
+{% endblock %}

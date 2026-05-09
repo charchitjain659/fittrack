@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Header -->
+<div class="dash-header">
+  <div>
+    <h2>{{ user.name }}'s Dashboard</h2>
+    <p class="dash-sub">
+      {% if user.goal == 'fatloss' %}🔥 Fat Loss{% else %}💪 Bulking{% endif %} ·
+      {% if user.workout == 'gym' %}🏋️ Gym{% else %}🏠 Home{% endif %} ·
+      {% if user.diet == 'veg' %}🥗 Vegetarian{% else %}🍗 Non-Vegetarian{% endif %}
+    </p>
+  </div>
+  <div class="points-pill">⭐ {{ user.points }} pts · Level {{ level }} {{ level_name }}</div>
+</div>
+
+<!-- Metrics -->
+<div class="metrics-grid">
+  <div class="metric-card">
+    <div class="metric-label">BMI</div>
+    <div class="metric-val">{{ metrics.bmi }}</div>
+    <div class="metric-sub">{{ bmi_label }}</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">BMR</div>
+    <div class="metric-val">{{ metrics.bmr }}</div>
+    <div class="metric-sub">kcal/day base</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">TDEE</div>
+    <div class="metric-val">{{ metrics.tdee }}</div>
+    <div class="metric-sub">kcal maintenance</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Goal Calories</div>
+    <div class="metric-val">{{ metrics.goal_cal }}</div>
+    <div class="metric-sub">kcal target</div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab active" onclick="showTab('workout',this)">🏋️ Workout</button>
+  <button class="tab" onclick="showTab('diet',this)">🥗 Diet Plan</button>
+  <button class="tab" onclick="showTab('log',this)">📝 Log Day</button>
+  <button class="tab" onclick="showTab('progress',this)">📊 Progress</button>
+  <button class="tab" onclick="showTab('badges',this)">🏆 Badges</button>
+</div>
+
+<!-- WORKOUT TAB -->
+<div id="tab-workout" class="tab-content active">
+  <h3 class="section-title">
+    {% if user.workout == 'gym' %}🏋️ Gym{% else %}🏠 Home{% endif %}
+    {% if user.goal == 'fatloss' %}Fat Loss{% else %}Bulking{% endif %}
+    — Weekly Plan
+  </h3>
+  <div class="plan-grid">
+    {% for day, group, exercises, cardio, diet_focus in workout_plan %}
+    <div class="plan-card">
+      <div class="plan-day">{{ day }}</div>
+      <div class="plan-group">{{ group }}</div>
+      <div class="plan-exercises">{{ exercises }}</div>
+      <div class="plan-tags">
+        <span class="tag tag-green">🏃 {{ cardio }}</span>
+        <span class="tag tag-amber">🥘 {{ diet_focus }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- DIET TAB -->
+<div id="tab-diet" class="tab-content">
+  <h3 class="section-title">
+    {% if user.diet == 'veg' %}🥗 Vegetarian{% else %}🍗 Non-Vegetarian{% endif %}
+    {% if user.goal == 'fatloss' %}Fat Loss{% else %}Bulking{% endif %}
+    Diet — Weekly Plan
+  </h3>
+  {% for row in diet_plan %}
+  <div class="diet-card">
+    <div class="diet-day">{{ row[0] }}</div>
+    <div class="diet-meals">
+      <div class="meal"><span class="meal-label">Breakfast</span><span class="meal-val">{{ row[1] }}</span></div>
+      <div class="meal"><span class="meal-label">Mid-Morning</span><span class="meal-val">{{ row[2] }}</span></div>
+      <div class="meal"><span class="meal-label">Lunch</span><span class="meal-val">{{ row[3] }}</span></div>
+      <div class="meal"><span class="meal-label">Eve Snack</span><span class="meal-val">{{ row[4] }}</span></div>
+      <div class="meal"><span class="meal-label">Dinner</span><span class="meal-val">{{ row[5] }}</span></div>
+      <div class="meal"><span class="meal-label">Bedtime</span><span class="meal-val">{{ row[6] }}</span></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- LOG DAY TAB -->
+<div id="tab-log" class="tab-content">
+  <div class="log-card">
+    <h3 class="section-title">📝 Log Today's Activity</h3>
+    <form method="POST" action="{{ url_for('log_day') }}">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Today's Weight (kg)</label>
+          <input type="number" name="weight" step="0.1" placeholder="{{ user.weight }}" value="{{ user.weight }}">
+        </div>
+        <div class="form-group">
+          <label>Water Intake (Litres)</label>
+          <input type="number" name="water" step="0.1" placeholder="2.5">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Calories Eaten (kcal)</label>
+          <input type="number" name="calories" placeholder="{{ metrics.goal_cal }}">
+        </div>
+        <div class="form-group">
+          <label>Workout Completed?</label>
+          <select name="workout_done">
+            <option value="1">✅ Yes</option>
+            <option value="0">❌ No</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px;">
+        Log Day &nbsp;(+10 pts base, +15 if workout, +5 if hydrated)
+      </button>
+    </form>
+
+    {% if logs %}
+    <h3 class="section-title" style="margin-top:24px;">Recent Logs</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Weight</th><th>Water</th><th>Calories</th><th>Workout</th><th>Points</th></tr></thead>
+        <tbody>
+          {% for l in logs[-7:]|reverse %}
+          <tr>
+            <td>{{ l.log_date }}</td>
+            <td>{{ l.weight }} kg</td>
+            <td>{{ l.water }} L</td>
+            <td>{{ l.calories }} kcal</td>
+            <td>{% if l.workout_done %}✅{% else %}❌{% endif %}</td>
+            <td>+{{ l.points_earned }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- PROGRESS TAB -->
+<div id="tab-progress" class="tab-content">
+  <div class="chart-card">
+    <h3 class="section-title">⚖️ Weight Progress</h3>
+    <div style="position:relative;height:240px;">
+      <canvas id="weightChart" role="img" aria-label="Weight over time in kg">Weight tracking chart</canvas>
+    </div>
+  </div>
+  <div class="chart-card" style="margin-top:12px;">
+    <h3 class="section-title">🔥 Calories: Eaten vs Target</h3>
+    <div style="position:relative;height:220px;">
+      <canvas id="calChart" role="img" aria-label="Calories eaten vs target">Calorie chart</canvas>
+    </div>
+  </div>
+  <div class="chart-card" style="margin-top:12px;">
+    <h3 class="section-title">💧 Weekly Workout Streak</h3>
+    <div class="streak-row">
+      {% set days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}
+      {% for i in range(7) %}
+      {% set done = logs|length > i and logs[i].workout_done %}
+      <div class="streak-dot {% if done %}done{% endif %}">
+        {% if done %}✓{% else %}{{ days[i][0] }}{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <!-- Smart Adjustment -->
+  <div class="adjust-card">
+    <h3 class="section-title">🤖 Smart Plan Adjustment</h3>
+    <p>{{ adjustment }}</p>
+  </div>
+</div>
+
+<!-- BADGES TAB -->
+<div id="tab-badges" class="tab-content">
+  <div class="badge-header">
+    <div class="badge-points">⭐ {{ user.points }} Points</div>
+    <div class="badge-level">Level {{ level }} — {{ level_name }}</div>
+    <div class="level-bar-wrap">
+      <div class="level-bar" style="width:{{ [user.points % 100, 100]|min }}%"></div>
+    </div>
+    <div class="level-hint">{{ user.points % 100 }}/100 to next level</div>
+  </div>
+  <h3 class="section-title" style="margin-top:20px;">Earned Badges</h3>
+  {% if badges %}
+  <div class="badges-grid">
+    {% for icon, label in badges %}
+    <div class="badge-item earned">{{ icon }}<span>{{ label }}</span></div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="color:#888;">No badges yet. Start logging to earn your first badge!</p>
+  {% endif %}
+  <h3 class="section-title" style="margin-top:20px;">All Badges</h3>
+  <div class="badges-grid">
+    <div class="badge-item {% if logs %}earned{% endif %}">🌟<span>First Log</span></div>
+    <div class="badge-item {% if logs|selectattr('workout_done')|list|length >= 3 %}earned{% endif %}">🔥<span>3-Day Streak</span></div>
+    <div class="badge-item {% if logs|selectattr('workout_done')|list|length >= 7 %}earned{% endif %}">🏆<span>7-Day Streak</span></div>
+    <div class="badge-item {% if logs|selectattr('water','ge',2.5)|list %}earned{% endif %}">💧<span>Hydration Hero</span></div>
+    <div class="badge-item {% if logs|selectattr('workout_done')|list|length >= 5 %}earned{% endif %}">💪<span>5 Workouts</span></div>
+    <div class="badge-item {% if user.points >= 100 %}earned{% endif %}">⭐<span>100 Points</span></div>
+  </div>
+</div>
+
+<!-- Chart data injected from Flask -->
+<script>
+  const LOG_DATES   = {{ log_dates | tojson }};
+  const LOG_WEIGHTS = {{ log_weights | tojson }};
+  const LOG_CALS    = {{ log_cals | tojson }};
+  const GOAL_CAL    = {{ metrics.goal_cal }};
+</script>
+{% endblock %}
